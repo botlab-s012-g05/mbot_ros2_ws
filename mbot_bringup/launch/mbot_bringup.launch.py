@@ -9,13 +9,13 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 import xacro
 
 def generate_launch_description():
     # ----- Package Directories -----
-    pkg_mbot_comp = get_package_share_directory('mbot_comp')
     pkg_mbot_description = get_package_share_directory('mbot_description')
     pkg_sllidar_ros2 = get_package_share_directory('sllidar_ros2') 
     
@@ -62,7 +62,8 @@ def generate_launch_description():
     # 4. Forklift Node Launch File Inclusion
     forklift_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_mbot_comp, 'launch', 'forklift.launch.py')
+            # looked up only when launch_forklift is true, so robots without mbot_comp still start
+            PathJoinSubstitution([FindPackageShare('mbot_comp'), 'launch', 'forklift.launch.py'])
         ),
         condition=IfCondition(launch_forklift),
     )

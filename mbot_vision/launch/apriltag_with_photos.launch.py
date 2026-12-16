@@ -5,6 +5,8 @@ from launch_ros.actions import Node
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
+from mbot_vision.calibration_file import camera_info_url
+
 
 def generate_launch_description():
     camera_config = PathJoinSubstitution([
@@ -24,7 +26,7 @@ def generate_launch_description():
         package='camera_ros',
         executable='camera_node',
         name='camera',
-        parameters=[camera_config],
+        parameters=[camera_config, {'camera_info_url': camera_info_url()}],
         output='screen'
     )
     
